@@ -93,10 +93,39 @@ Same thing in chat: `/plf test <link>` (open the window with `/plf`, or via **Op
   click **Import** and pick a name. A **new profile** is created and selected: your existing profiles
   are never changed. Also handy to keep a backup of your rules.
 - **Journal**: the latest automatic rolls of the session, with the rule that decided. Hover an item to see it.
+- **Roll bars** (Options tab, right-hand column): see the next part.
 
-![Options tab: profiles (with Export / Import), settings and chat messages.](screenshots/options-en.jpg)
+![Options tab: profiles (with Export / Import), settings, roll bars and chat messages.](screenshots/options-en.jpg)
 
-## 6. Commands
+## 6. Roll bars
+
+An option to turn on in the **Options** tab, **Roll bars** column: **Show custom roll bars** (off by default).
+A bar then shows up for each item rolled in your group, **in place of** the game's roll window:
+
+- **the item**: hover it for its tooltip, **Shift + click** to link it in chat, **right-click** to hide the bar;
+- **what PassLoot rolled** and the rule that decided ("you decide" if the rule leaves it to you), or your choice once made;
+  then the **time left**;
+- **the four choices** (Need, Greed, Disenchant, Pass) with the **number of players** behind each. Hover a choice to see
+  their names in class colours, with their roll once it is made. **A choice in colour can be clicked** to roll it;
+  a greyed-out choice can no longer be picked (you already chose, or the roll is over); a dark choice is not offered by the game
+  (its tooltip says why);
+- **once the roll is over**: the winner with their choice and roll ("Winner: Morvan (Need, 87)"), "You won" or
+  "Everyone passed.". A small cross closes the bar right away.
+
+The settings, in the same column:
+
+- **Also for automatic rolls** (on by default): untick it to only see the items PassLoot leaves to you.
+- **Result shown**: how long a bar stays on screen once its roll is over, from 0 (it goes at once) to 30 seconds
+  (8 by default). **Shift + click** on − or +: 5 seconds at a time.
+- **Move the bars** (or `/plf bars move`): a title bar shows up; drag it, then click **Lock**.
+
+The game's roll window comes back for an item whose bar you hide before choosing, and for every roll still open if you
+turn the bars off. When you roll by clicking a bar, the game's confirmations ("this item will bind...") show up as usual:
+they are never confirmed automatically for these clicks.
+
+![Roll bars: the number of players behind each choice, then the winner with their roll (screenshot from a French client).](screenshots/barres.jpg)
+
+## 7. Commands
 
 | Command | Effect |
 |---|---|
@@ -106,18 +135,24 @@ Same thing in chat: `/plf test <link>` (open the window with `/plf`, or via **Op
 | `/plf test <link or ID>` | see what would be rolled |
 | `/plf profile <name>` | switch profile |
 | `/plf diag` | check the functions available on your client |
+| `/plf bars` | show or hide the roll bars |
+| `/plf bars move` | move the roll bars |
+| `/plf rolls` | the last group rolls of the session (who chose what, winner) |
 | `/plf tip <item>` | show the item tooltip as the addon reads it (useful to report a problem) |
-| `/plf debug` | show debug messages |
+| `/plf debug` | show debug messages, and keep a log of group rolls (useful to report a problem) |
 
 If in doubt in the middle of a dungeon: **/plf off** and you are back in control immediately (or untick "Addon enabled" in the window, opened with **Options > AddOns tab > PassLoot Forever** or the minimap button).
 
-## 7. What to report to me
+## 8. What to report to me
 
 - A roll that does not happen, or a wrong choice: send the item link, the rule concerned and the result of
   the **Test** tab.
 - A red error message: a full screenshot.
 - A display problem (cut-off text, a button that does not respond): a screenshot and your screen size.
 - The result of **/plf diag**.
+- A problem with the roll bars (wrong winner, empty counts...): type **/plf debug**, play a few rolls in a group,
+  then send me the file `PassLootForever.lua` from the game's `WTF/Account/<your account>/SavedVariables` folder.
+  Type **/plf debug** again afterwards to stop it.
 
 ## Good to know
 

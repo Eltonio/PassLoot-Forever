@@ -10,6 +10,7 @@ Engine.handled = {}   -- [rollID] = true once we looked at that roll
 Engine.cancelled = {} -- [rollID] = true if the roll vanished before we answered
 Engine.pending = {}   -- [rollID] = roll type we sent (used to auto-confirm only our own rolls)
 Engine.awaiting = {}  -- [rollID] = roll sent, waiting for the game's "You have selected ..." message
+Engine.manual = {}    -- [rollID] = true when the player rolled it from a PassLoot roll bar
 
 -- Delays (seconds): before the first roll, and before checking that the game took it into account.
 Engine.ROLL_DELAY = 0.3
@@ -187,9 +188,9 @@ local selfPatterns
 -- "You have selected Greed for: %s" -> "^You have selected Greed for: (.+)$"
 local function ToPattern(fmt)
   if type(fmt) ~= "string" or fmt == "" then return nil end
-  local p = fmt:gsub("%%%d?%$?s", "\001")
+  local p = fmt:gsub("%%%d?%$?s", "\001"):gsub("%%%d?%$?d", "\002")
   p = p:gsub("([%^%$%(%)%%%.%[%]%*%+%-%?])", "%%%1")
-  p = p:gsub("\001", "(.+)")
+  p = p:gsub("\001", "(.+)"):gsub("\002", "%%-?%%d+")
   if not p:find("(.+)", 1, true) then return nil end
   return "^" .. p .. "$"
 end
@@ -216,7 +217,8 @@ local function RollFrameShown(rollID)
     local f = _G["GroupLootFrame" .. i]
     if f and f.IsShown and f:IsShown() and ns.Clean(f.rollID) == rollID then return true end
   end
-  return false
+  -- hidden by the roll bars, but still open for the game
+  return ns.LootBars and ns.LootBars.GameFrameHidden and ns.LootBars.GameFrameHidden(rollID) or false
 end
 
 local function Later(delay, fn)
@@ -228,6 +230,7 @@ local function Announce(entry, ok)
   entry.finished = true
   Engine.awaiting[entry.rollID] = nil
   local action = ok and entry.action or nil
+  ns.Fire("AUTO_ROLL", entry.rollID, entry.action, entry.rule.name, ok and "done" or "failed")
   Engine.AddLog({
     t = time and time() or 0, link = entry.item.link, name = entry.item.name or entry.info.name,
     icon = entry.item.icon or entry.info.texture, action = action or "ignored", rule = entry.rule.name, index = entry.index,
@@ -251,6 +254,7 @@ local function Send(entry)
     return
   end
   entry.tries = entry.tries + 1
+  if entry.tries == 1 then ns.Fire("AUTO_ROLL", entry.rollID, entry.action, entry.rule.name, "sent") end
   -- the game's roll window closes once our roll is accepted: remember that it was open
   if RollFrameShown(entry.rollID) then entry.frameSeen = true end
   Engine.pending[entry.rollID] = API.ROLLTYPE[entry.action]
@@ -347,6 +351,7 @@ local function Apply(rollID, item, info, decision)
   end
 
   if not action then
+    ns.Fire("AUTO_ROLL", rollID, nil, rule.name, "ignored")
     Engine.AddLog({
       t = time and time() or 0, link = item.link, name = item.name or info.name,
       icon = item.icon or info.texture, action = "ignored", rule = rule.name, index = decision.index,
@@ -374,6 +379,7 @@ function Engine.OnStartRoll(_, rollID)
   for _ in pairs(Engine.handled) do n = n + 1 end
   if n > 300 then
     Engine.handled, Engine.cancelled, Engine.pending, Engine.awaiting = { [rollID] = true }, {}, {}, {}
+    Engine.manual = {}
     Engine.selfRolled = {}
   end
 
@@ -400,7 +406,7 @@ function Engine.OnStartRoll(_, rollID)
       if not item.icon then item.icon = info.texture end
       local function decide(lastTry)
         if Engine.cancelled[rollID] then return end
-        if SelfRolledSince(item.id, started) then
+        if SelfRolledSince(item.id, started) or Engine.manual[rollID] then
           ns.Debug("roll", rollID, "already rolled by hand")
           return
         end

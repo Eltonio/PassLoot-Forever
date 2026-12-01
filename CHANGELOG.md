@@ -1,5 +1,18 @@
 # PassLoot Forever
 
+## 5.2.0
+
+- **Roll bars** (optional, off by default: Options tab, "Roll bars" column). One bar per item rolled in your group, **in place of the game's roll window**:
+  - the item (tooltip on hover, Shift + click to link it, right-click to hide the bar), what PassLoot rolled and which rule decided, and the time left;
+  - the four choices with the **number of players** behind each; hover a choice to see their names in class colours and their roll;
+  - click a choice to roll it. Choices you can click are in colour, the others are greyed out; the game's "this item will bind" confirmations stay as they are;
+  - once the roll is over, the **winner** with their choice and roll, "You won" or "Everyone passed", and a small cross to close the bar;
+  - the game's roll window comes back for an item whose bar you hide before choosing, or if you turn the bars off.
+- Roll bar settings: show them for automatic rolls too (on by default), **how long the result stays on screen** (0 to 30 seconds, 8 by default) and position ("Move the bars").
+- New commands: `/plf bars` (show or hide the roll bars), `/plf bars move`, `/plf rolls` (the last group rolls seen: who chose what, winner).
+- On WoW Forever, automatic rolls are now confirmed by the game's own chat line ("You have selected..."), as intended.
+- `/plf debug` also keeps a log of group rolls in the saved variables, to help with bug reports.
+
 ## 5.1.3
 
 - **Class books fixed**: a book, codex or tome for another class (such as "Book: Gift of the Wild II" for a druid) no longer counts as "Not learned yet, my profession", so a rule can no longer roll Need on it. The addon now reads the "Classes:" line of the book: another class means "Not my profession", and if the line cannot be read, recipe conditions do not match (you keep the roll).

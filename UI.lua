@@ -98,6 +98,9 @@ local function AttachTip(frame, title, text)
   frame:HookScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 end
 
+-- Shared with the roll bars (LootBars.lua), so that they look like the main window.
+UI.W = { Rect = Rect, Border = Border, Label = Label, AttachTip = AttachTip, COL = COL }
+
 local function Button(parent, text, w, h, onClick)
   local b = CreateFrame("Button", nil, parent)
   b:SetSize(w, h)
@@ -154,6 +157,7 @@ local function CrossButton(parent, size, onClick)
   end
   return b
 end
+UI.W.CrossButton = CrossButton
 
 -- Button that needs a second click within three seconds (used for destructive actions).
 local function ConfirmButton(parent, text, w, h, onConfirm)
@@ -1035,6 +1039,49 @@ local function BuildOptionsPage(page)
     function() return not (ns.db.minimap and ns.db.minimap.hide) end,
     function(v) if ns.Minimap then ns.Minimap.SetShown(v) end end)
 
+  -- Roll bars (they replace the game's own roll window)
+  local barsHeader = Label(page, L["Roll bars"], "GameFontNormal", COL.gold)
+  barsHeader:SetPoint("TOPLEFT", 560, -70)
+  local barsOn = Check(page, L["Show custom roll bars"], 285,
+    function() return ns.db.bars.enabled end,
+    function(v) if ns.LootBars then ns.LootBars.SetEnabled(v) else ns.db.bars.enabled = v end end)
+  barsOn:SetPoint("TOPLEFT", barsHeader, "BOTTOMLEFT", 0, -8)
+  AttachTip(barsOn, L["Show custom roll bars"], L["One bar per item rolled in a group: time left, the four choices with the number of players (names on hover) and the winner. Replaces the game's roll window; the game's confirmations (\"this item will bind...\") still show."])
+  optionWidgets[#optionWidgets + 1] = barsOn
+  local barsAuto = Check(page, L["Also for automatic rolls"], 285,
+    function() return ns.db.bars.showAuto end,
+    function(v) ns.db.bars.showAuto = v; if ns.LootBars then ns.LootBars.Refresh() end end)
+  barsAuto:SetPoint("TOPLEFT", barsOn, "BOTTOMLEFT", 0, -8)
+  AttachTip(barsAuto, L["Also for automatic rolls"], L["Also shows the items PassLoot rolled for you, with the choice made and the rule."])
+  optionWidgets[#optionWidgets + 1] = barsAuto
+  -- how long the result stays on screen once the roll is over (0 to 30 s; Shift + click: 5 s at a time)
+  local keepValue
+  local function StepKeep(delta)
+    if IsShiftKeyDown and IsShiftKeyDown() then delta = delta * 5 end
+    local v = (tonumber(ns.db.bars.keep) or 8) + delta
+    ns.db.bars.keep = math.max(0, math.min(30, v))
+    keepValue:SetText(string.format(L["%d s"], ns.db.bars.keep))
+  end
+  local keepMinus = Button(page, "-", 24, 22, function() StepKeep(-1) end)
+  keepMinus:SetPoint("TOPLEFT", barsAuto, "BOTTOMLEFT", 150, -8)
+  keepValue = Label(page, "", "GameFontHighlight", COL.text, "CENTER")
+  keepValue:SetPoint("LEFT", keepMinus, "RIGHT", 2, 0)
+  keepValue:SetWidth(44)
+  local keepPlus = Button(page, "+", 24, 22, function() StepKeep(1) end)
+  keepPlus:SetPoint("LEFT", keepValue, "RIGHT", 2, 0)
+  local keepLabel = Label(page, L["Result shown"], "GameFontHighlight", COL.text)
+  keepLabel:SetPoint("LEFT", keepMinus, "LEFT", -150, 0)
+  local keepTip = L["How long a bar stays on screen once its roll is over, from 0 (it goes at once) to 30 seconds. Shift + click: 5 seconds at a time."]
+  AttachTip(keepMinus, L["Result shown"], keepTip)
+  AttachTip(keepPlus, L["Result shown"], keepTip)
+  optionWidgets.keepValue = keepValue
+  local barsMove = Button(page, L["Move the bars"], 160, 24, function() if ns.LootBars then ns.LootBars.ToggleMove() end end)
+  barsMove:SetPoint("TOPLEFT", barsAuto, "BOTTOMLEFT", 0, -40)
+  optionWidgets.barsMove = barsMove
+  local barsHelp = Label(page, L["Right-click a bar to hide it."], "GameFontHighlightSmall", COL.muted)
+  barsHelp:SetPoint("TOPLEFT", barsMove, "BOTTOMLEFT", 0, -8)
+  barsHelp:SetWidth(285)
+
   local scaleLabel = Label(page, L["Window scale"], "GameFontNormalSmall", COL.gold)
   scaleLabel:SetPoint("TOPLEFT", 700, 0)
   local scaleValue = Label(page, "", "GameFontHighlight", COL.text, "CENTER")
@@ -1116,6 +1163,12 @@ function UI.RefreshOptions()
   optionWidgets.profile:SetLabel(tostring(ns.profileName))
   for _, w in ipairs(optionWidgets) do w:Refresh() end
   optionWidgets.scaleValue:SetText(string.format("%.1f", ns.db.scale or 1))
+  if optionWidgets.keepValue then
+    optionWidgets.keepValue:SetText(string.format(L["%d s"], tonumber(ns.db.bars.keep) or 8))
+  end
+  if optionWidgets.barsMove then
+    optionWidgets.barsMove:SetLabel((ns.LootBars and ns.LootBars.IsMoving()) and L["Lock the bars"] or L["Move the bars"])
+  end
   for key, e in pairs(optionWidgets.msg) do e:SetText(ns.profile.messages[key] or "") end
 end
 
@@ -1219,7 +1272,7 @@ local function BuildTestPage(page)
   UI.RunTest = run
   local go = Button(page, L["Test"], 100, 26, run)
   go:SetPoint("TOPLEFT", 510, -20)
-  -- Stat weights used for the score (per character). Test version: display only.
+  -- Stat weights used for the score (per character)
   local presetBtn
   local function presetText()
     local p = ns.Stats and ns.Stats.CurrentPreset()

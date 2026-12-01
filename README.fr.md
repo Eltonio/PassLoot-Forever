@@ -22,6 +22,7 @@ Le nom du dossier doit rester identique au fichier `.toc`. Redémarrez le client
 2. `/plf` ouvre la fenêtre. Elle est aussi accessible via **Options > onglet AddOns > PassLoot Forever** et le bouton de la minicarte.
 3. Onglet **Règles** : cinq règles d'exemple sont fournies, **désactivées**. Cochez celles que vous voulez.
 4. Onglet **Test** (ou `/plf test <lien|ID>`) : montre quelle règle correspondrait, et pourquoi, sans rien jouer.
+5. En option : les **barres de jet** (onglet Options, désactivées par défaut), à la place de la fenêtre de jet du jeu : une barre par objet joué en groupe, avec les quatre choix, le nombre de joueurs derrière chacun et le gagnant.
 
 Voir `MODE_EMPLOI.md` pour un guide pas à pas.
 
@@ -42,7 +43,7 @@ option de jet disponible, type d'instance, type de groupe, nom de la zone.
 
 ## Commandes
 
-`/plf` fenêtre · `/plf on|off` · `/plf test <lien|ID|nom>` · `/plf profile <nom>` · `/plf diag` · `/plf minimap` (afficher/masquer le bouton de la minicarte) · `/plf debug`  (alias : `/passloot`)
+`/plf` fenêtre · `/plf on|off` · `/plf test <lien|ID|nom>` · `/plf profile <nom>` · `/plf diag` · `/plf minimap` (afficher/masquer le bouton de la minicarte) · `/plf bars` (afficher/masquer les barres de jet) · `/plf bars move` · `/plf rolls` (derniers jets de groupe) · `/plf tip <objet>` · `/plf debug`  (alias : `/passloot`)
 
 ## Langues
 
@@ -50,6 +51,8 @@ Anglais par défaut. Toute l'interface et les messages du chat sont traduits en 
 Les autres clients utilisent l'anglais.
 
 ## Historique
+
+- **5.2.0** : **barres de jet** en option (désactivées par défaut), à la place de la fenêtre de jet du jeu : une barre par objet joué en groupe, avec le temps restant, les quatre choix et le nombre de joueurs derrière chacun (noms et scores au survol), clic pour jouer, et le gagnant avec son score ; réglages pour les jets automatiques, la durée d'affichage du résultat (0 à 30 s) et la position ; commandes `/plf bars` et `/plf rolls` ; sur WoW Forever, les jets automatiques sont maintenant confirmés par la ligne de chat du jeu.
 
 - **5.1.3** : les livres de classe (livre, codex, tome) d'une autre classe ne comptent plus comme « Pas encore apprise, de mon métier », une règle ne peut donc plus y jouer Besoin ; la ligne « Classes : » est lue de façon plus fiable sur les clients français.
 - **5.1.2** : choix de la fenêtre de chat des messages ; jets automatiques vérifiés (confirmation, nouvel essai, avertissement) ; détection fiable des recettes connues sur WoW Forever ; capes comptées dans Armure - Divers ; ligne Recette dans l'onglet Tester ; commande `/plf tip`.
@@ -66,7 +69,7 @@ Les autres clients utilisent l'anglais.
 
 ## Bon à savoir
 
-- Testé sur le client WoW Forever par l'auteur. Le moteur et l'interface ont aussi été exécutés contre une API WoW simulée (191 vérifications). `/plf diag` indique les fonctions du jeu disponibles sur votre client.
+- Testé sur le client WoW Forever par l'auteur. Le moteur et l'interface ont aussi été exécutés contre une API WoW simulée (191 vérifications), et les barres de jet contre une vraie soirée de jets en groupe (51 jets, mêmes gagnants que le jeu). `/plf diag` indique les fonctions du jeu disponibles sur votre client.
 - Règles de butin de Forever (éligibilité du Besoin, délais) : non documentées publiquement ; l'addon lit simplement
   ce que le jeu propose pour chaque jet.
 - Le statut de la recette lit le texte de l'objet (« Déjà connu ») et compare avec vos métiers (livres de classe : avec votre classe) ; il ne tient pas compte du niveau de métier requis.
@@ -78,5 +81,5 @@ Les autres clients utilisent l'anglais.
 ## Fichiers
 
 `Locale.lua` (en/fr) · `Core.lua` (API, profils, commandes) · `Share.lua` (export / import de profils) · `Items.lua` (données d'objets, cache asynchrone, lecture des infobulles) · `Stats.lua` (score de stats) ·
-`Filters.lua` (conditions) · `Engine.lua` (règles, jets, journal, test) · `UI.lua` (fenêtre) · `Minimap.lua` (bouton de la minicarte).
+`Filters.lua` (conditions) · `Engine.lua` (règles, jets, journal, test) · `Rolls.lua` (jets de groupe : choix, scores, gagnant) · `UI.lua` (fenêtre) · `LootBars.lua` (barres de jet) · `Minimap.lua` (bouton de la minicarte).
 Aucune dépendance (pas d'Ace3). Lua 5.1 uniquement.

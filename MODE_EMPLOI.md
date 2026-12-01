@@ -93,10 +93,39 @@ Même chose en chat : `/plf test <lien>` (la fenêtre s'ouvre avec `/plf`, ou vi
   cliquez sur **Importer** et choisissez un nom. Un **nouveau profil** est créé et sélectionné : vos profils existants
   ne sont jamais modifiés. Pratique aussi pour garder une sauvegarde de vos règles.
 - **Journal** : les derniers jets automatiques de la session, avec la règle qui a décidé. Survolez un objet pour le voir.
+- **Barres de jet** (onglet Options, colonne de droite) : voir la partie suivante.
 
-![Onglet Options : profils (avec Exporter / Importer), réglages et messages du chat.](screenshots/options.jpg)
+![Onglet Options : profils (avec Exporter / Importer), réglages, barres de jet et messages du chat.](screenshots/options.jpg)
 
-## 6. Commandes
+## 6. Les barres de jet
+
+Une option à activer dans l'onglet **Options**, colonne **Barres de jet** : **Afficher les barres de jet personnalisées**
+(désactivée par défaut). Une barre apparaît alors pour chaque objet joué dans votre groupe, **à la place** de la fenêtre de jet du jeu :
+
+- **l'objet** : survolez-le pour voir son infobulle, **Maj + clic** pour mettre son lien dans le chat, **clic droit** pour masquer la barre ;
+- **ce que PassLoot a joué** et la règle qui a décidé (« à vous de choisir » si la règle vous laisse la main), ou votre choix une fois fait ;
+  puis le **temps restant** ;
+- **les quatre choix** (Besoin, Cupidité, Désenchantement, Passer) avec le **nombre de joueurs** derrière chacun. Survolez un choix
+  pour voir les noms, aux couleurs de leur classe, et leur score une fois tiré. **Un choix en couleur se clique** pour le jouer ;
+  un choix grisé n'est plus possible (vous avez déjà choisi, ou le jet est terminé) ; un choix sombre n'est pas proposé par le jeu
+  (son infobulle dit pourquoi) ;
+- **à la fin du jet** : le gagnant avec son choix et son score (« Gagnant : Morvan (Besoin, 87) »), « Vous avez gagné » ou
+  « Tout le monde a passé. ». Une petite croix ferme la barre tout de suite.
+
+Les réglages, dans la même colonne :
+
+- **Aussi pour les jets automatiques** (coché par défaut) : décochez-le pour ne voir que les objets que PassLoot vous laisse jouer.
+- **Résultat affiché** : combien de temps une barre reste à l'écran une fois le jet terminé, de 0 (elle disparaît aussitôt)
+  à 30 secondes (8 par défaut). **Maj + clic** sur − ou + : 5 secondes d'un coup.
+- **Déplacer les barres** (ou `/plf bars move`) : une barre de titre apparaît ; faites-la glisser, puis cliquez sur **Verrouiller**.
+
+La fenêtre de jet du jeu revient pour un objet dont vous masquez la barre avant d'avoir choisi, et pour tous les jets en cours
+si vous désactivez les barres. Quand vous jouez en cliquant sur une barre, les confirmations du jeu (« cet objet sera lié... »)
+s'affichent comme d'habitude : elles ne sont jamais confirmées automatiquement pour ces clics.
+
+![Barres de jet : le nombre de joueurs derrière chaque choix, puis le gagnant avec son score.](screenshots/barres.jpg)
+
+## 7. Commandes
 
 | Commande | Effet |
 |---|---|
@@ -106,18 +135,24 @@ Même chose en chat : `/plf test <lien>` (la fenêtre s'ouvre avec `/plf`, ou vi
 | `/plf test <lien ou numéro>` | voir ce qui serait joué |
 | `/plf profile <nom>` | changer de profil |
 | `/plf diag` | vérifier les fonctions disponibles sur votre client |
+| `/plf bars` | afficher ou masquer les barres de jet |
+| `/plf bars move` | déplacer les barres de jet |
+| `/plf rolls` | les derniers jets de groupe de la session (qui a choisi quoi, gagnant) |
 | `/plf tip <objet>` | afficher l'infobulle de l'objet telle que l'addon la lit (utile pour signaler un problème) |
-| `/plf debug` | afficher des messages de débogage |
+| `/plf debug` | afficher des messages de débogage, et garder un journal des jets de groupe (utile pour signaler un problème) |
 
 En cas de doute en plein donjon : **/plf off** et vous reprenez la main immédiatement (ou décochez « Addon activé » dans la fenêtre, ouverte par **Options > onglet AddOns > PassLoot Forever** ou le bouton de la minicarte).
 
-## 7. Ce qu'il faut me signaler
+## 8. Ce qu'il faut me signaler
 
 - Un jet qui ne se fait pas, ou un mauvais choix : envoyez le lien de l'objet, la règle concernée et le résultat de
   l'onglet **Test**.
 - Un message d'erreur rouge : une capture d'écran complète.
 - Un problème d'affichage (texte coupé, bouton qui ne répond pas) : une capture d'écran et votre taille d'écran.
 - Le résultat de **/plf diag**.
+- Un souci avec les barres de jet (gagnant faux, compteurs vides...) : tapez **/plf debug**, faites quelques jets en groupe,
+  puis envoyez-moi le fichier `PassLootForever.lua` du dossier `WTF/Account/<votre compte>/SavedVariables` du jeu.
+  Retapez **/plf debug** ensuite pour l'arrêter.
 
 ## Bon à savoir
 

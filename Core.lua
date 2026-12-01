@@ -4,7 +4,7 @@ local addonName, ns = ...
 local L = ns.L
 
 ns.name = addonName
-ns.VERSION = "5.1.3"
+ns.VERSION = "5.2.0"
 ns.AUTHOR = "Doel"
 
 ------------------------------------------------------------------------
@@ -386,6 +386,15 @@ local function InitDB()
   if type(db.profiles) ~= "table" then db.profiles = {} end
   if type(db.charProfile) ~= "table" then db.charProfile = {} end
   if type(db.chatFrame) ~= "table" then db.chatFrame = {} end
+  -- roll bars (account-wide): off until the player turns them on
+  if type(db.bars) ~= "table" then db.bars = {} end
+  db.bars.enabled = db.bars.enabled and true or false
+  if db.bars.showAuto == nil then db.bars.showAuto = true end
+  db.bars.showAuto = db.bars.showAuto and true or false
+  if type(db.bars.pos) ~= "table" then db.bars.pos = nil end
+  -- seconds a finished roll stays on screen: 0 to 30, 8 by default
+  local keep = tonumber(db.bars.keep)
+  db.bars.keep = keep and math.max(0, math.min(30, math.floor(keep + 0.5))) or 8
   if not next(db.profiles) then db.profiles.Default = ns.NewProfileTable(true) end
   local name = db.charProfile[ns.CharKey()]
   if not name or not db.profiles[name] then
@@ -411,6 +420,8 @@ local function PrintHelp()
   ns.Print("  /plf profile <" .. L["name"] .. "> - " .. L["switch profile"])
   ns.Print("  /plf diag - " .. L["show API availability on this client"])
   ns.Print("  /plf minimap - " .. L["show or hide the minimap button"])
+  ns.Print("  /plf bars - " .. L["show or hide the roll bars"] .. "  ·  /plf bars move - " .. L["move the roll bars"])
+  ns.Print("  /plf rolls - " .. L["last group rolls seen (who chose what, winner)"])
   ns.Print("  /plf debug - " .. L["toggle debug messages"])
 end
 
@@ -462,9 +473,21 @@ SlashCmdList["PASSLOOTFOREVER"] = function(msg)
       local ref = rest:match("(|c[^|]*|Hitem:.-|h.-|h|r)") or rest:match("(item:[%d:%-]+)") or tonumber(rest) or rest
       for _, line in ipairs(ns.Items.DumpTooltip(ref)) do ns.Print(line) end
     end
+  elseif cmd == "bars" then
+    if not ns.LootBars then return end
+    if rest:lower() == "move" then
+      ns.LootBars.ToggleMove()
+    else
+      ns.LootBars.SetEnabled(not ns.db.bars.enabled)
+      ns.Print(ns.db.bars.enabled and L["Roll bars shown."] or L["Roll bars hidden."])
+    end
+    if ns.UI and ns.UI.RefreshOptions then ns.UI.RefreshOptions() end
+  elseif cmd == "rolls" then
+    if ns.Rolls then ns.Rolls.PrintRecent(tonumber(rest) or 8) end
   elseif cmd == "debug" then
     ns.db.debug = not ns.db.debug
     ns.Print("debug: " .. tostring(ns.db.debug))
+    if ns.db.debug and ns.Rolls and ns.Rolls.StartLog then ns.Rolls.StartLog() end
   else
     PrintHelp()
   end

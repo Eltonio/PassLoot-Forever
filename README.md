@@ -22,6 +22,7 @@ The folder name must match the `.toc` file name. Restart the client if the addon
 2. `/plf` opens the window. It is also available through **Options > AddOns tab > PassLoot Forever** and the minimap button.
 3. **Rules** tab: five example rules are provided, **disabled**. Tick the ones you want.
 4. **Test** tab (or `/plf test <link|ID>`): shows which rule would match, and why, without rolling anything.
+5. Optional: **roll bars** (Options tab, off by default), in place of the game's roll window: one bar per item rolled in your group, with the four choices, the number of players behind each and the winner.
 
 See `USER_GUIDE.md` for a step-by-step guide.
 
@@ -42,7 +43,7 @@ roll option available, instance type, group type, zone name.
 
 ## Commands
 
-`/plf` window · `/plf on|off` · `/plf test <link|ID|name>` · `/plf profile <name>` · `/plf diag` · `/plf minimap` (show/hide the minimap button) · `/plf debug`  (alias: `/passloot`)
+`/plf` window · `/plf on|off` · `/plf test <link|ID|name>` · `/plf profile <name>` · `/plf diag` · `/plf minimap` (show/hide the minimap button) · `/plf bars` (show/hide the roll bars) · `/plf bars move` · `/plf rolls` (last group rolls) · `/plf tip <item>` · `/plf debug`  (alias: `/passloot`)
 
 ## Languages
 
@@ -50,6 +51,8 @@ English by default. The whole interface and the chat messages are translated int
 Other clients use English.
 
 ## Changelog
+
+- **5.2.0**: optional **roll bars** (off by default), in place of the game's roll window: one bar per item rolled in your group, with the time left, the four choices and the number of players behind each (names and rolls on hover), click to roll, and the winner with their roll; settings for automatic rolls, how long the result stays on screen (0 to 30 s) and position; commands `/plf bars` and `/plf rolls`; on WoW Forever, automatic rolls are now confirmed by the game's own chat line.
 
 - **5.1.3**: class books (book, codex, tome) for another class no longer count as "Not learned yet, my profession", so a rule can no longer roll Need on them; the "Classes:" line is read more reliably on French clients.
 - **5.1.2**: choice of the chat window for messages; automatic rolls checked (confirmation, retry, warning); reliable detection of known recipes on WoW Forever; cloaks counted in Armor - Miscellaneous; recipe line in the Test tab; `/plf tip` command.
@@ -66,7 +69,7 @@ Other clients use English.
 
 ## Good to know
 
-- Tested on the WoW Forever client by the author. The engine and the interface were also run against a simulated WoW API (191 checks). `/plf diag` lists the game functions available on your client.
+- Tested on the WoW Forever client by the author. The engine and the interface were also run against a simulated WoW API (191 checks), and the roll bars against a real evening of group rolls (51 rolls, same winners as the game). `/plf diag` lists the game functions available on your client.
 - Forever loot rules (Need eligibility, timers) are not publicly documented; the addon simply reads what the game offers for each roll.
 - Recipe status reads the item text ("Already known") and compares it with your professions (class books: with your class); it does not take the required profession skill level into account.
 - Secret values: any secret value is treated as missing (never compared, never displayed).
@@ -77,5 +80,5 @@ Other clients use English.
 ## Files
 
 `Locale.lua` (en/fr) · `Core.lua` (API, profiles, commands) · `Share.lua` (profile export / import) · `Items.lua` (item data, async cache, tooltip reading) · `Stats.lua` (stat score) ·
-`Filters.lua` (conditions) · `Engine.lua` (rules, rolls, journal, test) · `UI.lua` (window) · `Minimap.lua` (minimap button).
+`Filters.lua` (conditions) · `Engine.lua` (rules, rolls, journal, test) · `Rolls.lua` (group rolls: choices, rolls, winner) · `UI.lua` (window) · `LootBars.lua` (roll bars) · `Minimap.lua` (minimap button).
 No dependencies (no Ace3). Lua 5.1 only.
