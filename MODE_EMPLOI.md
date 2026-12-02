@@ -42,6 +42,9 @@ Quelques points à retenir :
   précises en haut et les règles générales en bas (boutons Monter / Descendre).
 - La case à gauche de chaque règle l'active ou la désactive. Cinq règles d'exemple sont fournies, désactivées.
 - Une règle **sans condition s'applique à tous les objets** : un avertissement rouge s'affiche alors.
+- Pour viser **un objet précis**, utilisez la condition **ID d'objet** : tapez son numéro, faites Maj + clic sur l'objet pendant
+  que la case est sélectionnée, ou déposez-le depuis vos sacs. Le nom de l'objet s'affiche entre parenthèses dès que l'ID est valide.
+  Ajoutez la condition plusieurs fois pour viser plusieurs objets (une seule suffit).
 
 ### Exemples : les recettes
 
@@ -52,6 +55,9 @@ Deux règles toutes prêtes sont fournies (désactivées) dans l'onglet **Règle
 
 Le statut de la recette ne s'applique qu'aux recettes : inutile d'ajouter « Type d'objet = Recette » (vous pouvez le faire si vous préférez).
 Dans « Type d'objet », **Armure - Divers** regroupe les colliers, capes, anneaux et bijoux (les capes ne sont pas dans « Tissu »).
+Attention aux faux amis : **Artisanat - Éléments** contient les pièces d'ingénierie (boulons, tubes...), alors que **Artisanat - Élémentaire**
+contient les composants élémentaires (Feu élémentaire, Essence d'eau...). Les gemmes comme l'Œil de tigre sont dans **Artisanat**.
+Pour savoir où se trouve un objet, passez-le dans l'onglet **Tester** : la ligne « Type d'objet » donne l'entrée exacte de la liste.
 L'addon lit ce que le jeu affiche sur l'objet (« Déjà connu ») et compare avec vos métiers. Il ne regarde pas votre niveau de métier :
 une recette de votre métier trop difficile pour l'instant est quand même « pas encore apprise, de mon métier ».
 Les livres de classe (type « Livre » : livre, codex, tome...) ne comptent comme étant de votre métier que si votre classe peut les apprendre : l'addon lit leur ligne « Classes : », et un livre d'une autre classe compte comme « pas de mon métier ».
@@ -78,6 +84,7 @@ Avant de vous fier à une règle, ouvrez l'onglet **Test**, faites **Maj + clic*
 (dans vos sacs, sur votre personnage, sur un lien du chat...) comme pour le mettre dans le chat, ou **glissez-le** dans la zone
 de saisie : le test se lance tout seul. Vous pouvez aussi taper son numéro puis cliquer sur **Tester**. L'addon indique quelle règle
 correspondrait, pourquoi les autres ne correspondent pas, et ce qui serait joué, **sans rien jouer pour de vrai**.
+Il affiche aussi le **type** de l'objet (tel qu'il apparaît dans la liste « Type d'objet ») et son **ID**.
 Même chose en chat : `/plf test <lien>` (la fenêtre s'ouvre avec `/plf`, ou via **Options > onglet AddOns > PassLoot Forever**, ou le bouton de la minicarte).
 
 ![Onglet Tester : Maj + clic sur un objet, le résultat s'affiche aussitôt.](screenshots/tester.jpg)

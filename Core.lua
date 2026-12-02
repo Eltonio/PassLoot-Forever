@@ -4,7 +4,7 @@ local addonName, ns = ...
 local L = ns.L
 
 ns.name = addonName
-ns.VERSION = "5.2.0"
+ns.VERSION = "5.3.0"
 ns.AUTHOR = "Doel"
 
 ------------------------------------------------------------------------

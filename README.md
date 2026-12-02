@@ -1,5 +1,3 @@
-<p align="center"><img src="media/logo.png" width="128" alt="PassLoot Forever logo"></p>
-
 # PassLoot Forever
 
 English | [Français](README.fr.md)
@@ -8,8 +6,6 @@ A complete rewrite of **PassLoot** (by nebula169) for **World of Warcraft: Forev
 Same core purpose: automatically roll **Need / Disenchant / Greed / Pass** on group loot, using your own rules.
 
 **Author of this version: Doel** - based on PassLoot, by nebula169.
-
-![](screenshots/rules-en.jpg)
 
 ## Installation
 
@@ -38,7 +34,7 @@ See `USER_GUIDE.md` for a step-by-step guide.
 
 Quality, item type (class/subclass), equipment slot, usable by my class (now / later / never),
 item level, **item level gain vs equipped**, **stat score gain vs equipped** (stat weights per class and spec), **recipe status** (not learned yet and my profession / already learned / not my profession),
-required level, binding, name (contains / exact / starts with / pattern), vendor price (in gold), amount owned,
+required level, binding, name (contains / exact / starts with / pattern), **item ID** (the item name shows next to the ID), vendor price (in gold), amount owned,
 roll option available, instance type, group type, zone name.
 
 ## Commands
@@ -52,6 +48,7 @@ Other clients use English.
 
 ## Changelog
 
+- **5.3.0**: new **Item ID** condition (type the ID, Shift + click or drop an item; the name shows next to the ID); the Test tab shows the item type and ID; notes in the item type list for "Trade Goods - Parts" (engineering parts) and "Trade Goods - Elemental".
 - **5.2.0**: optional **roll bars** (off by default), in place of the game's roll window: one bar per item rolled in your group, with the time left, the four choices and the number of players behind each (names and rolls on hover), click to roll, and the winner with their roll; settings for automatic rolls, how long the result stays on screen (0 to 30 s) and position; commands `/plf bars` and `/plf rolls`; on WoW Forever, automatic rolls are now confirmed by the game's own chat line.
 
 - **5.1.3**: class books (book, codex, tome) for another class no longer count as "Not learned yet, my profession", so a rule can no longer roll Need on them; the "Classes:" line is read more reliably on French clients.

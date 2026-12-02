@@ -42,6 +42,9 @@ A few things to remember:
   at the top and general rules at the bottom (Move up / Move down buttons).
 - The box on the left of each rule enables or disables it. Five example rules are provided, disabled.
 - A rule **without conditions applies to every item**: a red warning is shown.
+- To target **one precise item**, use the **Item ID** condition: type its ID, Shift + click the item while the box is selected,
+  or drop it from your bags. The item name shows in brackets as soon as the ID is valid.
+  Add the condition several times to target several items (any one of them is enough).
 
 ### Examples: recipes
 
@@ -52,6 +55,8 @@ Two ready-made rules are provided (disabled) in the **Rules** tab, and you can b
 
 Recipe status only applies to recipes: there is no need to add "Item type = Recipe" (you can if you prefer).
 In "Item type", **Armor - Miscellaneous** covers necklaces, cloaks, rings and trinkets (cloaks are not in "Cloth").
+**Trade Goods - Parts** holds engineering parts (bolts, tubes...), and **Trade Goods - Elemental** holds elemental reagents (Elemental Fire, Essence of Water...).
+Gems such as Tigerseye are in **Trade Goods**. To find where an item is, test it in the **Test** tab: the "Item type" line gives the exact entry of the list.
 The addon reads what the game displays on the item ("Already known") and compares it with your professions. It does not look at your profession skill:
 a recipe for your profession that is too hard for you right now still counts as "not learned yet, my profession".
 Class books ("Book" type: book, codex, tome...) count as being for your profession only if your class can learn them: the addon reads their "Classes:" line, and a book for another class counts as "not my profession".
@@ -78,6 +83,7 @@ Before relying on a rule, open the **Test** tab, **Shift + click** an item
 (in your bags, on your character, on a chat link...) just like you would to put it in chat, or **drag it** onto the input box:
 the test runs right away. You can also type its ID, then click **Test**. The addon tells you which rule would match, why the others do not match,
 and what would be rolled, **without rolling anything for real**.
+It also shows the item **type** (as written in the "Item type" list) and its **ID**.
 Same thing in chat: `/plf test <link>` (open the window with `/plf`, or via **Options > AddOns tab > PassLoot Forever**, or the minimap button).
 
 ![Test tab: Shift + click an item, the result shows up right away.](screenshots/test-en.jpg)

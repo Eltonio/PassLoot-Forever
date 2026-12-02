@@ -88,7 +88,7 @@ function Items.Resolve(linkOrId, cb, timeout)
   local entry = { source = linkOrId, cb = cb, done = false }
   pending[item.id] = pending[item.id] or {}
   table.insert(pending[item.id], entry)
-  if API.RequestItemLoad then API.RequestItemLoad(item.id) end
+  if API.RequestItemLoad then pcall(API.RequestItemLoad, item.id) end
   if C_Timer and C_Timer.After then
     C_Timer.After(timeout or 2.5, function() Finish(entry) end)
   else

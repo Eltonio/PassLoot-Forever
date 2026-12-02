@@ -145,6 +145,14 @@ end
 -- (necklaces, rings, trinkets), and the "Miscellaneous" entry says so in the list.
 local CLOAK = "INVTYPE_CLOAK"
 
+-- A few game names are unclear: a short note after them in the "Item type" list and in the Test tab.
+local function TypeNote(c, s)
+  if c == 4 and s == 0 then return L["(necklaces, cloaks, rings, trinkets...)"] end
+  if c == 7 and s == 1 then return L["(engineering parts)"] end         -- "Parts", "Éléments" in French
+  if c == 7 and s == 10 then return L["(fire, water, air, earth...)"] end -- "Elemental", "Élémentaire"
+  return nil
+end
+
 local classChoicesCache
 local function ClassChoices()
   if classChoicesCache and #classChoicesCache > 0 then return classChoicesCache end
@@ -159,7 +167,8 @@ local function ClassChoices()
           local sname = getSub(c, s)
           if not IsObsolete(sname) then
             local label = "   " .. cname .. " - " .. sname
-            if c == 4 and s == 0 then label = label .. " " .. L["(necklaces, cloaks, rings, trinkets...)"] end
+            local note = TypeNote(c, s)
+            if note then label = label .. " " .. note end
             out[#out + 1] = { value = c .. ":" .. s, label = label }
           end
         end
@@ -172,6 +181,30 @@ end
 
 local function Static(list)
   return function() return list end
+end
+
+-- "Class - Subclass" of an item, written like the entries of the "Item type" list (cloaks: "Miscellaneous").
+function Filters.TypeLabel(item)
+  local getClass, getSub = API.GetItemClassInfo, API.GetItemSubClassInfo
+  if not item or item.classID == nil or not getClass then return nil end
+  local cname = getClass(item.classID)
+  if type(cname) ~= "string" or cname == "" then return nil end
+  local sub = item.subClassID
+  if item.classID == 4 and item.equipLoc == CLOAK then sub = 0 end
+  local sname = (sub ~= nil and getSub) and getSub(item.classID, sub) or nil
+  if type(sname) == "string" and sname ~= "" then
+    local note = TypeNote(item.classID, sub)
+    return cname .. " - " .. sname .. (note and (" " .. note) or "")
+  end
+  return cname
+end
+
+-- Item ID typed by the player: "818", "item:818" or a whole item link. nil when it is not one.
+function Filters.ParseItemID(text)
+  text = tostring(text or "")
+  local id = tonumber(text:match("item:(%d+)") or text:match("^%s*(%d+)%s*$"))
+  if id and id > 0 and id < 100000000 then return math.floor(id) end
+  return nil
 end
 
 ------------------------------------------------------------------------
@@ -327,6 +360,11 @@ Add{ key = "name", label = L["Item name"], kind = "text", help = L["Matches the 
   default = { mode = "contains", s = "" },
   eval = function(item, ctx, v) return TextMatch(item.name, v) end }
 
+Add{ key = "itemID", label = L["Item ID"], kind = "id",
+  help = L["One precise item, by its ID (shown in the Test tab). Type it, Shift + click an item while the box is selected, or drop an item from your bags on the box. Several \"Item ID\" conditions in one rule: any of them is enough."],
+  default = { id = 0 },
+  eval = function(item, ctx, v) return item.id ~= nil and v.id > 0 and item.id == v.id end }
+
 Add{ key = "vendorPrice", label = L["Vendor price (gold)"], kind = "number", mult = 10000, unit = "g",
   help = L["Vendor sell price of one item, in gold."],
   default = { op = ">=", n = 10000 },
@@ -384,6 +422,10 @@ function Filters.NormalizeValue(def, v)
     for _, op in ipairs(Filters.OPS) do if op == v.op then valid = true end end
     if not valid then v.op = def.default.op end
     if type(v.n) ~= "number" then v.n = def.default.n end
+  elseif def.kind == "id" then
+    if type(v) ~= "table" then return Filters.DefaultValue(def) end
+    v.id = math.floor(tonumber(v.id) or 0)
+    if v.id < 0 then v.id = 0 end
   elseif def.kind == "text" then
     if type(v) ~= "table" then return Filters.DefaultValue(def) end
     if type(v.s) ~= "string" then v.s = "" end
@@ -413,6 +455,11 @@ function Filters.DescribeValue(def, v)
   if def.kind == "number" then
     local mult = def.mult or 1
     return (Filters.OP_LABEL[v.op] or v.op) .. " " .. tostring(v.n / mult) .. (def.unit or "")
+  elseif def.kind == "id" then
+    if v.id <= 0 then return "= ?" end
+    local item = Items and Items.Build and Items.Build(v.id)
+    local name = item and item.name
+    return "= " .. tostring(v.id) .. (name and (" (" .. name .. ")") or "")
   elseif def.kind == "text" then
     local mode = v.mode
     for _, m in ipairs(Filters.TEXT_MODES) do if m.value == v.mode then mode = m.label end end

@@ -1,5 +1,3 @@
-<p align="center"><img src="media/logo.png" width="128" alt="Logo PassLoot Forever"></p>
-
 # PassLoot Forever
 
 [English](README.md) | Français
@@ -8,8 +6,6 @@ Refonte complète de **PassLoot** (nebula169) pour **World of Warcraft: Forever*
 Même fonction première : jouer automatiquement **Besoin / Désenchantement / Cupidité / Passer** sur le butin de groupe, selon vos règles.
 
 **Auteur de cette version : Doel** - d'après PassLoot, par nebula169.
-
-![](screenshots/regles.jpg)
 
 ## Installation
 
@@ -38,7 +34,7 @@ Voir `MODE_EMPLOI.md` pour un guide pas à pas.
 
 Qualité, type d'objet (classe/sous-classe), emplacement, utilisable par ma classe (maintenant / plus tard / jamais),
 niveau d'objet, **gain de niveau d'objet vs équipé**, **gain de score de stats vs équipé** (poids des stats par classe et spécialité), **statut de la recette** (pas encore apprise de mon métier / déjà apprise / pas de mon métier),
-niveau requis, liaison, nom (contient / exact / commence par / motif), prix de vente (en or), quantité possédée,
+niveau requis, liaison, nom (contient / exact / commence par / motif), **ID d'objet** (le nom de l'objet s'affiche à côté de l'ID), prix de vente (en or), quantité possédée,
 option de jet disponible, type d'instance, type de groupe, nom de la zone.
 
 ## Commandes
@@ -52,6 +48,7 @@ Les autres clients utilisent l'anglais.
 
 ## Historique
 
+- **5.3.0** : nouvelle condition **ID d'objet** (taper l'ID, Maj + clic ou déposer un objet ; le nom s'affiche à côté de l'ID) ; l'onglet Tester affiche le type et l'ID de l'objet ; précisions dans la liste des types pour « Artisanat - Éléments » (pièces d'ingénierie) et « Artisanat - Élémentaire ».
 - **5.2.0** : **barres de jet** en option (désactivées par défaut), à la place de la fenêtre de jet du jeu : une barre par objet joué en groupe, avec le temps restant, les quatre choix et le nombre de joueurs derrière chacun (noms et scores au survol), clic pour jouer, et le gagnant avec son score ; réglages pour les jets automatiques, la durée d'affichage du résultat (0 à 30 s) et la position ; commandes `/plf bars` et `/plf rolls` ; sur WoW Forever, les jets automatiques sont maintenant confirmés par la ligne de chat du jeu.
 
 - **5.1.3** : les livres de classe (livre, codex, tome) d'une autre classe ne comptent plus comme « Pas encore apprise, de mon métier », une règle ne peut donc plus y jouer Besoin ; la ligne « Classes : » est lue de façon plus fiable sur les clients français.

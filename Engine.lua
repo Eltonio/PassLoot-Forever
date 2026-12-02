@@ -498,6 +498,9 @@ function Engine.DescribeResult(result)
     L["Item level"], tostring(item.ilvl or "?"),
     L["Required level"], tostring(item.minLevel or "?"),
     L["Quality"], tostring(item.quality or "?")))
+  -- where the item is in the "Item type" list, and its ID (for the "Item ID" condition)
+  local typeLabel = Filters.TypeLabel and Filters.TypeLabel(item)
+  add("|cff9a9a9a" .. string.format(L["Item type: %s  |  Item ID: %s"], typeLabel or "?", tostring(item.id or "?")) .. "|r")
   if item.classID == 9 and ns.Filters and ns.Filters.RecipeFacts then
     local ok, f = pcall(ns.Filters.RecipeFacts, item)
     if ok and f then

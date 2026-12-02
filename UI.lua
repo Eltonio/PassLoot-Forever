@@ -703,6 +703,27 @@ local function BindRuleRow(row, idx)
   row.bg:SetColorTexture(c[1], c[2], c[3], 1)
 end
 
+-- "(Item name)" next to an item ID box, in the item's quality colour; loaded on demand.
+local function ShowItemName(fs, id)
+  fs.forID = id
+  if not id then fs:SetText("") return end
+  local function show(item)
+    if fs.forID ~= id then return end -- the box changed meanwhile
+    if item and item.name then
+      local q = item.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[item.quality]
+      local hex = q and q.hex or "|cffffffff"
+      fs:SetText("(" .. hex .. item.name .. "|r)")
+    else
+      fs:SetText("|cffff7a5c(" .. L["unknown item"] .. ")|r")
+    end
+  end
+  local item = ns.Items.Build(id)
+  if item.name then show(item) return end
+  fs:SetText("(...)")
+  ns.Items.Resolve(id, show)
+end
+UI.ShowItemName = ShowItemName
+
 local function BuildCondRow(list, i)
   local row = CreateFrame("Frame", nil, list)
   row.bg = Rect(row, "BACKGROUND", COL.row)
@@ -791,6 +812,47 @@ local function BuildCondRow(list, i)
   end)
   row.txt:SetPoint("LEFT", 278, 0)
 
+  -- "Item ID": the number, and the item name once the ID is valid
+  row.idBox = Edit(row, 90, 24, function(text)
+    local c = cond()
+    local d = def()
+    if not c or not d then return end
+    local id = Filters.ParseItemID(text)
+    if id then c.v = { id = id } elseif ns.Trim(text) == "" then c.v = { id = 0 } end
+    UI.Changed()
+  end)
+  row.idBox:SetPoint("LEFT", 162, 0)
+  row.idBox:HookScript("OnTextChanged", function(self, userInput)
+    if userInput then ShowItemName(row.idName, Filters.ParseItemID(self:GetText())) end
+  end)
+  row.idBox:HookScript("OnEditFocusGained", function(self) UI.idTarget = self end)
+  row.idBox:HookScript("OnEditFocusLost", function(self)
+    if UI.idTarget == self then UI.idTarget = nil end
+    ShowItemName(row.idName, Filters.ParseItemID(self:GetText())) -- also after Escape
+  end)
+  -- drop an item from the bags on the box
+  local function dropID()
+    if type(GetCursorInfo) ~= "function" then return end
+    local kind, id = GetCursorInfo()
+    if kind ~= "item" or type(id) ~= "number" or ns.IsSecret(id) then return end
+    if ClearCursor then ClearCursor() end
+    local c = cond()
+    if not c then return end
+    row.idBox:SetText(tostring(id))
+    if row.idBox:HasFocus() then
+      row.idBox:ClearFocus() -- commits the new text
+    else
+      c.v = { id = id }
+      UI.Changed()
+    end
+  end
+  row.idBox:SetScript("OnReceiveDrag", dropID)
+  row.idBox:HookScript("OnMouseDown", dropID)
+  row.idName = Label(row, "", "GameFontHighlightSmall", COL.text)
+  row.idName:SetPoint("LEFT", row.idBox, "RIGHT", 8, 0)
+  row.idName:SetWidth(160)
+  row.idName:SetWordWrap(false)
+
   row.excl = Button(row, "", 64, 24, function()
     local c = cond()
     if c then c.x = not c.x; UI.Changed() end
@@ -813,6 +875,7 @@ local function BindCondRow(row, idx)
   local bgc = (idx % 2 == 0) and COL.rowAlt or COL.row
   row.bg:SetColorTexture(bgc[1], bgc[2], bgc[3], 1)
   row.sel:Hide(); row.op:Hide(); row.num:Hide(); row.unit:Hide(); row.mode:Hide(); row.txt:Hide()
+  row.idBox:Hide(); row.idName:Hide()
 
   local prev = rule.conds[idx - 1]
   if prev and prev.f == c.f then
@@ -838,6 +901,10 @@ local function BindCondRow(row, idx)
       row.mode:SetLabel(label)
       row.txt:SetText(c.v.s)
       row.mode:Show(); row.txt:Show()
+    elseif d.kind == "id" then
+      row.idBox:SetText(c.v.id > 0 and tostring(c.v.id) or "")
+      ShowItemName(row.idName, c.v.id > 0 and c.v.id or nil)
+      row.idBox:Show(); row.idName:Show()
     else
       row.sel:SetLabel(Filters.ChoiceLabel(d, c.v))
       row.sel:Show()
@@ -967,6 +1034,7 @@ local function BuildRulesPage(page)
   warnLabel:SetPoint("TOPLEFT", 0, -158)
 
   condList = List(editor, 565, 30, 10, BuildCondRow, BindCondRow)
+  UI.condList = condList -- for the off-game tests
   condList:SetPoint("TOPLEFT", 0, -176)
 
   local note = Label(editor, L["Several conditions of the same type: any of them is enough (OR). Different types must all be true (AND). \"Exclude\" blocks the rule when that condition is true."], "GameFontHighlightSmall", COL.muted)
@@ -1435,6 +1503,16 @@ end
 
 local lastLink, lastTime
 function UI.OfferLink(link)
+  -- an "Item ID" box being edited takes the ID of the linked item
+  local idBox = UI.idTarget
+  if idBox and idBox:IsVisible() and idBox:HasFocus() then
+    local id = Filters.ParseItemID(link)
+    if id then
+      idBox:SetText(tostring(id))
+      idBox:ClearFocus()
+    end
+    return
+  end
   if not testBox or not testBox:IsVisible() then return end
   -- The box takes the link when it has the focus, or when the Test tab is open and the chat input is not.
   if not testBox:HasFocus() and ChatInputOpen() then return end
