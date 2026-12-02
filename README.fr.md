@@ -52,7 +52,7 @@ Les autres clients utilisent l'anglais.
 
 ## Historique
 
-- **5.3.0** : nouvelle condition **ID d'objet** (taper l'ID, Maj + clic ou déposer un objet ; le nom s'affiche à côté de l'ID) ; l'onglet Tester affiche le type et l'ID de l'objet ; précisions dans la liste des types pour « Artisanat - Éléments » (pièces d'ingénierie) et « Artisanat - Élémentaire ».
+- **5.2.1** : nouvelle condition **ID d'objet** (taper l'ID, Maj + clic ou déposer un objet ; le nom s'affiche à côté de l'ID) ; l'onglet Tester affiche le type et l'ID de l'objet ; précisions dans la liste des types pour « Artisanat - Éléments » (pièces d'ingénierie) et « Artisanat - Élémentaire ».
 - **5.2.0** : **barres de jet** en option (désactivées par défaut), à la place de la fenêtre de jet du jeu : une barre par objet joué en groupe, avec le temps restant, les quatre choix et le nombre de joueurs derrière chacun (noms et scores au survol), clic pour jouer, et le gagnant avec son score ; réglages pour les jets automatiques, la durée d'affichage du résultat (0 à 30 s) et la position ; commandes `/plf bars` et `/plf rolls` ; sur WoW Forever, les jets automatiques sont maintenant confirmés par la ligne de chat du jeu.
 
 - **5.1.3** : les livres de classe (livre, codex, tome) d'une autre classe ne comptent plus comme « Pas encore apprise, de mon métier », une règle ne peut donc plus y jouer Besoin ; la ligne « Classes : » est lue de façon plus fiable sur les clients français.

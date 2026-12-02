@@ -1,6 +1,6 @@
 # PassLoot Forever
 
-## 5.3.0
+## 5.2.1
 
 - New condition **Item ID**: a rule for one precise item (or a few: add the condition several times, any of them is enough). Type the ID, Shift + click an item, or drop it from your bags on the box; the item name shows next to the ID as soon as it is valid.
 - Item type list: a short note after "Trade Goods - Parts" (engineering parts; "Éléments" in French, easy to mix up with "Élémentaire") and "Trade Goods - Elemental" (fire, water, air, earth...).

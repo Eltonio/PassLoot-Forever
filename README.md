@@ -52,7 +52,7 @@ Other clients use English.
 
 ## Changelog
 
-- **5.3.0**: new **Item ID** condition (type the ID, Shift + click or drop an item; the name shows next to the ID); the Test tab shows the item type and ID; notes in the item type list for "Trade Goods - Parts" (engineering parts) and "Trade Goods - Elemental".
+- **5.2.1**: new **Item ID** condition (type the ID, Shift + click or drop an item; the name shows next to the ID); the Test tab shows the item type and ID; notes in the item type list for "Trade Goods - Parts" (engineering parts) and "Trade Goods - Elemental".
 - **5.2.0**: optional **roll bars** (off by default), in place of the game's roll window: one bar per item rolled in your group, with the time left, the four choices and the number of players behind each (names and rolls on hover), click to roll, and the winner with their roll; settings for automatic rolls, how long the result stays on screen (0 to 30 s) and position; commands `/plf bars` and `/plf rolls`; on WoW Forever, automatic rolls are now confirmed by the game's own chat line.
 
 - **5.1.3**: class books (book, codex, tome) for another class no longer count as "Not learned yet, my profession", so a rule can no longer roll Need on them; the "Classes:" line is read more reliably on French clients.
