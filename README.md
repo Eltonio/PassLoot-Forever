@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo.png" width="128" alt="PassLoot Forever logo"></p>
+
 # PassLoot Forever
 
 English | [Français](README.fr.md)
@@ -6,6 +8,8 @@ A complete rewrite of **PassLoot** (by nebula169) for **World of Warcraft: Forev
 Same core purpose: automatically roll **Need / Disenchant / Greed / Pass** on group loot, using your own rules.
 
 **Author of this version: Doel** - based on PassLoot, by nebula169.
+
+![](screenshots/rules-en.jpg)
 
 ## Installation
 

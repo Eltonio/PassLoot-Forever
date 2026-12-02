@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo.png" width="128" alt="Logo PassLoot Forever"></p>
+
 # PassLoot Forever
 
 [English](README.md) | Français
@@ -6,6 +8,8 @@ Refonte complète de **PassLoot** (nebula169) pour **World of Warcraft: Forever*
 Même fonction première : jouer automatiquement **Besoin / Désenchantement / Cupidité / Passer** sur le butin de groupe, selon vos règles.
 
 **Auteur de cette version : Doel** - d'après PassLoot, par nebula169.
+
+![](screenshots/regles.jpg)
 
 ## Installation
 
