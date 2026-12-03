@@ -306,7 +306,7 @@ if locale == "frFR" then
     ["Also shows the items PassLoot rolled for you, with the choice made and the rule."] = "Affiche aussi les objets joués par PassLoot pour vous, avec le choix fait et la règle.",
     ["Move the bars"] = "Déplacer les barres",
     ["Lock the bars"] = "Verrouiller les barres",
-    ["Right-click a bar to hide it."] = "Clic droit sur une barre pour la masquer.",
+    ["Right-click the item icon of a bar to hide it."] = "Clic droit sur l'icône de l'objet pour masquer sa barre.",
   }
 end
 

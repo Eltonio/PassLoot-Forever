@@ -108,7 +108,8 @@ Same thing in chat: `/plf test <link>` (open the window with `/plf`, or via **Op
 An option to turn on in the **Options** tab, **Roll bars** column: **Show custom roll bars** (off by default).
 A bar then shows up for each item rolled in your group, **in place of** the game's roll window:
 
-- **the item**: hover it for its tooltip, **Shift + click** to link it in chat, **right-click** to hide the bar;
+- **the item icon**: hover it for the item tooltip, **Shift + click** to link it in chat, **right-click** to hide the bar.
+  The rest of the bar lets clicks through to the game (camera, targeting): only the icon and the four choices react to the mouse;
 - **what PassLoot rolled** and the rule that decided ("you decide" if the rule leaves it to you), or your choice once made;
   then the **time left**;
 - **the four choices** (Need, Greed, Disenchant, Pass) with the **number of players** behind each. Hover a choice to see

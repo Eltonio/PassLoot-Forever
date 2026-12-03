@@ -1,5 +1,11 @@
 # PassLoot Forever
 
+## 5.2.2
+
+- **Camera / mouse fix** (roll bars): with the roll bars on, an invisible area grew above the action bars with every loot roll and caught the mouse (camera, targeting) until a /reload. The game's roll window was hidden in a way that left it in the game's roll container, which kept growing. The bars now leave the game's window open but invisible and click-through, so the game closes it normally at the end of each roll.
+- The roll bars themselves only take the mouse on the item icon and the four choices: anywhere else on a bar, a click or a right-click drag to turn the camera goes to the game. Hover the icon for the item tooltip, right-click it to hide the bar.
+- Closing the PassLoot window now also closes a list left open in it (its invisible click catcher could swallow clicks until the next left click), and a text box of the window never keeps the keyboard once the window is closed.
+
 ## 5.2.1
 
 - New condition **Item ID**: a rule for one precise item (or a few: add the condition several times, any of them is enough). Type the ID, Shift + click an item, or drop it from your bags on the box; the item name shows next to the ID as soon as it is valid.

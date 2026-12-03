@@ -52,6 +52,7 @@ Other clients use English.
 
 ## Changelog
 
+- **5.2.2**: **camera / mouse fix** for the roll bars: an invisible area that grew above the action bars with every loot roll and caught the mouse is gone (the game's roll window is no longer hidden, only made invisible and click-through); the bars only take the mouse on the item icon and the four choices; closing the window also closes an open list.
 - **5.2.1**: new **Item ID** condition (type the ID, Shift + click or drop an item; the name shows next to the ID); the Test tab shows the item type and ID; notes in the item type list for "Trade Goods - Parts" (engineering parts) and "Trade Goods - Elemental".
 - **5.2.0**: optional **roll bars** (off by default), in place of the game's roll window: one bar per item rolled in your group, with the time left, the four choices and the number of players behind each (names and rolls on hover), click to roll, and the winner with their roll; settings for automatic rolls, how long the result stays on screen (0 to 30 s) and position; commands `/plf bars` and `/plf rolls`; on WoW Forever, automatic rolls are now confirmed by the game's own chat line.
 

@@ -229,6 +229,8 @@ local function Edit(parent, w, h, onCommit)
     self:ClearFocus()
   end)
   e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  -- a box hidden with its window never keeps the keyboard (movement and camera keys)
+  e:SetScript("OnHide", function(self) if self:HasFocus() then self:ClearFocus() end end)
   e:SetScript("OnEditFocusLost", function(self)
     self:SetBorderColor(COL.border)
     if self.cancelled then self.cancelled = false; return end
@@ -310,6 +312,7 @@ local function BuildMenu()
   menuCatcher:SetFrameStrata("FULLSCREEN_DIALOG")
   menuCatcher:SetFrameLevel(1)
   menuCatcher:Hide()
+  menuCatcher:RegisterForClicks("AnyUp") -- a right click outside the menu closes it too
   menuCatcher:SetScript("OnClick", UI.CloseMenu)
 
   menu = CreateFrame("Frame", "PassLootForeverMenu", UIParent)
@@ -501,6 +504,7 @@ local function BuildShareDialog()
   sf:SetPoint("TOPLEFT", 6, -6)
   sf:SetPoint("BOTTOMRIGHT", -6, 6)
   local edit = CreateFrame("EditBox", nil, sf)
+  edit:SetScript("OnHide", function(self) if self:HasFocus() then self:ClearFocus() end end)
   edit:SetMultiLine(true)
   edit:SetAutoFocus(false)
   edit:SetFontObject(ChatFontNormal)
@@ -1146,7 +1150,7 @@ local function BuildOptionsPage(page)
   local barsMove = Button(page, L["Move the bars"], 160, 24, function() if ns.LootBars then ns.LootBars.ToggleMove() end end)
   barsMove:SetPoint("TOPLEFT", barsAuto, "BOTTOMLEFT", 0, -40)
   optionWidgets.barsMove = barsMove
-  local barsHelp = Label(page, L["Right-click a bar to hide it."], "GameFontHighlightSmall", COL.muted)
+  local barsHelp = Label(page, L["Right-click the item icon of a bar to hide it."], "GameFontHighlightSmall", COL.muted)
   barsHelp:SetPoint("TOPLEFT", barsMove, "BOTTOMLEFT", 0, -8)
   barsHelp:SetWidth(285)
 
@@ -1401,6 +1405,9 @@ local function Build()
   main:SetScale(ns.db.scale or 1)
   UI.RefreshEdges()
   main:HookScript("OnShow", UI.RefreshEdges)
+  -- closing the window (Escape, cross, /plf) also closes an open list: its invisible full-screen click catcher
+  -- must never stay behind and swallow the clicks meant for the game (camera, targeting)
+  main:HookScript("OnHide", UI.CloseMenu)
   local w = ns.db.window
   if type(w) == "table" and w.point then
     main:SetPoint(w.point, UIParent, w.relPoint or w.point, w.x or 0, w.y or 0)

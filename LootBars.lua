@@ -72,11 +72,19 @@ end
 
 ------------------------------------------------------------------------
 -- The game's own roll window (GroupLootFrame1..4)
+-- The game keeps its roll windows in GroupLootContainer, an invisible button above the action bars, 100 px high
+-- per open window. A window only leaves the container when the game closes it while it is shown: a window
+-- hidden by an addon stays in the container for ever, and the container grows with every roll (an invisible
+-- button catching the mouse, the "camera problem" of 5.2.0 / 5.2.1). So the windows are never hidden: the ones
+-- covered by a bar become "ghosts", fully transparent and letting the mouse through, and the game opens,
+-- places and closes them as usual. The container lets the mouse through while there are ghosts.
 ------------------------------------------------------------------------
 LootBars.hideGame = true -- the bars replace the game's roll window
-local covered = {}       -- rollID -> true: shown on a bar (or about to be), the game's window stays hidden
-local hiddenGame = {}    -- rollID -> the game's window we hid, until the game closes the roll
+local covered = {}       -- rollID -> true: shown on a bar (or about to be), the game's window stays a ghost
+local ghosts = {}        -- frame -> rollID it was made a ghost for
+local mouseWas = setmetatable({}, { __mode = "k" }) -- frame -> its mouse setting before it became a ghost
 local hooked = {}
+local containerMouse     -- GroupLootContainer's mouse setting before the first ghost
 
 local function HideGameOn()
   local db = ns.db and ns.db.bars
@@ -97,53 +105,99 @@ local function StillToDecide(r)
   return not r.done and not r.cancelAt and not r.mine and not r.myPending and not AutoBusy(r) and TimeLeft(r) > 0
 end
 
--- The game's window of a roll can be given back: by the game's own function, or the window we hid still holds it.
-local function CanRestore(id)
-  local f = hiddenGame[id]
-  return type(GroupLootFrame_OpenNewFrame) == "function" or (f ~= nil and ns.Clean(f.rollID) == id)
-end
+local function IsShown(f) return f and f.IsShown and f:IsShown() and true or false end
 
-local function Restore(id, r)
-  local f = hiddenGame[id]
-  hiddenGame[id] = nil
-  if type(GroupLootFrame_OpenNewFrame) == "function" then
-    pcall(GroupLootFrame_OpenNewFrame, id, math.floor(r.duration * 1000))
-  elseif f and ns.Clean(f.rollID) == id and f.Show then
-    f:Show()
+-- Turns the mouse off (or back on) on a frame and everything inside it.
+local function MouseTree(frame, off)
+  if off then
+    if mouseWas[frame] == nil and frame.IsMouseEnabled and frame.EnableMouse then
+      local ok, on = pcall(frame.IsMouseEnabled, frame)
+      mouseWas[frame] = (ok and on) and true or false
+      if mouseWas[frame] then pcall(frame.EnableMouse, frame, false) end
+    end
+  else
+    local was = mouseWas[frame]
+    if was ~= nil then
+      mouseWas[frame] = nil
+      if was then pcall(frame.EnableMouse, frame, true) end
+    end
+  end
+  if frame.GetChildren then
+    for _, child in ipairs({ frame:GetChildren() }) do MouseTree(child, off) end
   end
 end
 
-local function HideGameFrame(f)
+local function ContainerMouse()
+  local c = _G.GroupLootContainer
+  if not (c and c.EnableMouse and c.IsMouseEnabled) then return end
+  if next(ghosts) then
+    if containerMouse == nil then
+      local ok, on = pcall(c.IsMouseEnabled, c)
+      containerMouse = (ok and on) and true or false
+      if containerMouse then pcall(c.EnableMouse, c, false) end
+    end
+  elseif containerMouse ~= nil then
+    if containerMouse then pcall(c.EnableMouse, c, true) end
+    containerMouse = nil
+  end
+end
+
+local function Ghost(f, id)
+  if ghosts[f] == nil then
+    pcall(f.SetAlpha, f, 0)
+    MouseTree(f, true)
+  end
+  ghosts[f] = id
+  ContainerMouse()
+end
+
+local function Unghost(f)
+  if ghosts[f] == nil then return end
+  ghosts[f] = nil
+  pcall(f.SetAlpha, f, 1)
+  MouseTree(f, false)
+  ContainerMouse()
+end
+
+-- A window can always be given back: it never left the game's hands.
+local function CanRestore(id) return true end
+
+local function GhostIfCovered(f)
   local id = ns.Clean(f.rollID)
-  if not id or not covered[id] or not HideGameOn() then return end
-  hiddenGame[id] = f
-  f:Hide()
+  if id and covered[id] and HideGameOn() and IsShown(f) then Ghost(f, id) end
 end
 
 local function SyncGameFrames()
-  local frames = GameFrames()
-  for _, f in ipairs(frames) do
+  for _, f in ipairs(GameFrames()) do
     if not hooked[f] and f.HookScript then
       hooked[f] = true
-      f:HookScript("OnShow", HideGameFrame)
+      f:HookScript("OnShow", GhostIfCovered)
+      -- the game closes its window at the end of the roll: it is back to normal for the next roll
+      f:HookScript("OnHide", Unghost)
     end
-    if f.IsShown and f:IsShown() then HideGameFrame(f) end
-  end
-  local R = Rolls()
-  for id in pairs(hiddenGame) do
-    local r = R and R.Get(id)
-    if not r or r.cancelAt or r.done then
-      hiddenGame[id] = nil -- the game has closed this roll
-    elseif not (covered[id] and HideGameOn()) and StillToDecide(r) then
-      -- no bar for a roll you still have to decide (bar hidden, bars turned off): give the game's window back
-      Restore(id, r)
+    local id = ns.Clean(f.rollID)
+    if ghosts[f] ~= nil then
+      local R = Rolls()
+      local r = R and id and R.Get(id)
+      if not IsShown(f) or ghosts[f] ~= id then
+        Unghost(f) -- closed, or now holding another roll
+        GhostIfCovered(f)
+      elseif not (covered[id] and HideGameOn()) and (not r or StillToDecide(r)) then
+        -- no bar for a roll you still have to decide (bar hidden, bars turned off): give the game's window back
+        Unghost(f)
+      end
+    elseif IsShown(f) then
+      GhostIfCovered(f)
     end
   end
+  ContainerMouse()
 end
 
--- For the engine: the game's window of this roll is still open, only hidden by the bars.
+-- For the engine and the tests: the game's window of this roll is open but made invisible by the bars.
 function LootBars.GameFrameHidden(rollID)
-  return rollID ~= nil and hiddenGame[rollID] ~= nil
+  if rollID == nil then return false end
+  for f, id in pairs(ghosts) do if id == rollID and IsShown(f) then return true end end
+  return false
 end
 
 local function ReasonText(r, action)
@@ -254,7 +308,7 @@ local function HideTip() if GameTooltip then GameTooltip:Hide() end end
 local function Dismiss(bar)
   local r = bar.roll
   -- a roll still to decide whose game window is hidden can only go if that window can come back
-  if r and hiddenGame[r.id] and StillToDecide(r) and not CanRestore(r.id) then return end
+  if r and LootBars.GameFrameHidden(r.id) and StillToDecide(r) and not CanRestore(r.id) then return end
   if r then r.removed = true end
   HideTip()
   LootBars.Refresh()
@@ -269,29 +323,34 @@ local function NewBar()
   b.bg = W.Rect(b, "BACKGROUND", W.COL.bg)
   b.bg:SetAllPoints()
   W.Border(b)
-  b:EnableMouse(true)
-  b:SetScript("OnMouseUp", function(self, button) if button == "RightButton" then Dismiss(self) end end)
+  -- the bar itself lets the mouse through: a click (or a right-click drag to turn the camera) on its empty
+  -- parts goes to the game world; only the item area and the choice buttons take clicks
+  b:EnableMouse(false)
 
-  -- item: icon + name + info line, one hover / click area
-  local item = CreateFrame("Button", nil, b)
-  item.bar = b
+  -- item: icon + name + info line. Only the icon takes the mouse (tooltip, Shift + click, right-click to hide):
+  -- the rest of the bar lets clicks through to the game, so that the bars never stand in the way of the camera
+  local item = CreateFrame("Frame", nil, b)
   item:SetPoint("TOPLEFT", 3, -3)
   item:SetSize(BAR_W - 8 - 4 * (BTN + 3), ICON)
-  item:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-  item:SetScript("OnEnter", ItemTip)
-  item:SetScript("OnLeave", HideTip)
-  item:SetScript("OnClick", function(self, button)
+  local hit = CreateFrame("Button", nil, item)
+  hit.bar = b
+  hit:SetSize(ICON, ICON)
+  hit:SetPoint("LEFT")
+  hit:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  hit:SetScript("OnEnter", ItemTip)
+  hit:SetScript("OnLeave", HideTip)
+  hit:SetScript("OnClick", function(self, button)
     if button == "RightButton" then Dismiss(b) return end
     local r = b.roll
     if r and r.link and IsModifiedClick and IsModifiedClick() and HandleModifiedItemClick then
       pcall(HandleModifiedItemClick, r.link)
     end
   end)
-  b.item = item
+  b.item = hit
 
-  local iconFrame = CreateFrame("Frame", nil, item)
+  local iconFrame = CreateFrame("Frame", nil, hit)
   iconFrame:SetSize(ICON, ICON)
-  iconFrame:SetPoint("LEFT")
+  iconFrame:SetPoint("CENTER")
   W.Border(iconFrame)
   b.iconFrame = iconFrame
   b.icon = iconFrame:CreateTexture(nil, "ARTWORK")

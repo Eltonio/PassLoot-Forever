@@ -109,7 +109,8 @@ Même chose en chat : `/plf test <lien>` (la fenêtre s'ouvre avec `/plf`, ou vi
 Une option à activer dans l'onglet **Options**, colonne **Barres de jet** : **Afficher les barres de jet personnalisées**
 (désactivée par défaut). Une barre apparaît alors pour chaque objet joué dans votre groupe, **à la place** de la fenêtre de jet du jeu :
 
-- **l'objet** : survolez-le pour voir son infobulle, **Maj + clic** pour mettre son lien dans le chat, **clic droit** pour masquer la barre ;
+- **l'icône de l'objet** : survolez-la pour voir l'infobulle de l'objet, **Maj + clic** pour mettre son lien dans le chat, **clic droit** pour masquer la barre.
+  Le reste de la barre laisse passer les clics vers le jeu (caméra, ciblage) : seuls l'icône et les quatre choix réagissent à la souris ;
 - **ce que PassLoot a joué** et la règle qui a décidé (« à vous de choisir » si la règle vous laisse la main), ou votre choix une fois fait ;
   puis le **temps restant** ;
 - **les quatre choix** (Besoin, Cupidité, Désenchantement, Passer) avec le **nombre de joueurs** derrière chacun. Survolez un choix
