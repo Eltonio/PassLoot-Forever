@@ -661,6 +661,67 @@ local function SelectRule(idx)
   UI.Changed()
 end
 
+-- Shows the rule at the end of the list (after New rule or an import).
+local function ShowLastRules()
+  if rulesList and rulesList.count > 13 then rulesList.offset = rulesList.count; rulesList:Refresh() end
+end
+
+function UI.ShowExportRule()
+  local rule = CurrentRule()
+  local text = rule and ns.Share and ns.Share.ExportRule(rule)
+  if not text then return end
+  shareDlg = shareDlg or BuildShareDialog()
+  local d = shareDlg
+  d.mode = "export"
+  d.exportText = text
+  d.title:SetText(L["Export rule"] .. " : " .. tostring(rule.name))
+  d.help:SetText(L["The text is selected: press Ctrl+C to copy it, then paste it wherever you want (Discord, a text file...)."])
+  d.status:SetText("")
+  d.primary:SetLabel(L["Select all"])
+  d.onPrimary = function() d.edit:SetFocus(); d.edit:HighlightText() end
+  d.close:SetLabel(CLOSE or L["Close"])
+  d:Show()
+  d.edit:SetText(text)
+  d.edit:SetFocus()
+  d.edit:HighlightText()
+end
+
+-- Adds the rules of a pasted text (one rule, or a whole profile) to the current profile, disabled.
+function UI.ImportRules(text)
+  local data, err = ns.Share.DecodeRules(text)
+  if not data then return false, err end
+  local first = ns.Share.AddRules(data)
+  if not first then return false, L["The text is incomplete or was modified. Copy it again, entirely."] end
+  SelectRule(first)
+  ShowLastRules()
+  local n, profile = #data.rules, tostring(ns.profileName)
+  if n == 1 then
+    ns.Print(string.format(L["Rule \"%s\" imported into profile \"%s\", disabled: check it, then tick its box to use it."], data.rules[1].name, profile))
+  else
+    ns.Print(string.format(L["%d rules imported into profile \"%s\", disabled: check them, then tick their box to use them."], n, profile))
+  end
+  return true
+end
+
+function UI.ShowImportRules()
+  shareDlg = shareDlg or BuildShareDialog()
+  local d = shareDlg
+  d.mode = "import"
+  d.exportText = nil
+  d.title:SetText(L["Import rules"] .. " : " .. tostring(ns.profileName))
+  d.help:SetText(L["Paste (Ctrl+V) an exported rule or profile. Its rules are added to this profile, disabled."])
+  d.status:SetText("")
+  d.primary:SetLabel(L["Import"])
+  d.close:SetLabel(CANCEL or L["Cancel"])
+  d.onPrimary = function()
+    local ok, err = UI.ImportRules(d.edit:GetText())
+    if ok then d:Hide() else d.status:SetText(err) end
+  end
+  d:Show()
+  d.edit:SetText("")
+  d.edit:SetFocus()
+end
+
 ------------------------------------------------------------------------
 -- Rules page
 ------------------------------------------------------------------------
@@ -949,7 +1010,7 @@ local function BuildRulesPage(page)
   local newBtn = Button(left, L["New rule"], 96, 24, function()
     table.insert(ns.profile.rules, ns.NewRule())
     SelectRule(#ns.profile.rules)
-    if rulesList.count > 13 then rulesList.offset = rulesList.count; rulesList:Refresh() end
+    ShowLastRules()
     nameBox:SetFocus()
     nameBox:HighlightText()
   end)
@@ -977,11 +1038,16 @@ local function BuildRulesPage(page)
     rules[i], rules[i + dir] = rules[i + dir], rules[i]
     SelectRule(i + dir)
   end
-  local upBtn = Button(left, L["Move up"], 133, 24, function() move(-1) end)
+  local upBtn = Button(left, L["Move up"], 86, 24, function() move(-1) end)
   upBtn:SetPoint("TOPLEFT", 0, -502)
   AttachTip(upBtn, L["Rule order"], L["Rules are checked from top to bottom. The first rule that matches decides."])
-  local downBtn = Button(left, L["Move down"], 133, 24, function() move(1) end)
-  downBtn:SetPoint("TOPLEFT", 137, -502)
+  local downBtn = Button(left, L["Move down"], 86, 24, function() move(1) end)
+  downBtn:SetPoint("TOPLEFT", 90, -502)
+  AttachTip(downBtn, L["Rule order"], L["Rules are checked from top to bottom. The first rule that matches decides."])
+  local importBtn = Button(left, L["Import"], 90, 24, function() UI.ShowImportRules() end)
+  importBtn:SetPoint("TOPLEFT", 180, -502)
+  AttachTip(importBtn, L["Import rules"], L["Adds the rules of a text made with Export (one rule, or a whole profile) at the end of this profile, disabled."])
+  UI.ruleImportButton = importBtn -- for the off-game tests
 
   -- right column: editor
   hintLabel = Label(page, L["Select a rule on the left, or create a new one."], "GameFontHighlight", COL.muted, "CENTER")
@@ -994,12 +1060,16 @@ local function BuildRulesPage(page)
 
   local nameLabel = Label(editor, L["Rule name"], "GameFontNormalSmall", COL.gold)
   nameLabel:SetPoint("TOPLEFT", 0, 0)
-  nameBox = Edit(editor, 565, 24, function(text)
+  nameBox = Edit(editor, 475, 24, function(text)
     local rule = CurrentRule()
     if rule and ns.Trim(text) ~= "" then rule.name = ns.Trim(text) end
     UI.Changed()
   end)
   nameBox:SetPoint("TOPLEFT", 0, -16)
+  local exportBtn = Button(editor, L["Export"], 84, 24, function() UI.ShowExportRule() end)
+  exportBtn:SetPoint("TOPRIGHT", 0, -16)
+  AttachTip(exportBtn, L["Export rule"], L["Gives a text containing this rule, to share it. To add it to a profile: Import button under the rule list."])
+  UI.ruleExportButton = exportBtn -- for the off-game tests
 
   local actionLabel = Label(editor, L["Action (first available choice, in this order)"], "GameFontNormalSmall", COL.gold)
   actionLabel:SetPoint("TOPLEFT", 0, -52)

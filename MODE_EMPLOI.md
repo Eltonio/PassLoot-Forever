@@ -62,6 +62,13 @@ L'addon lit ce que le jeu affiche sur l'objet (« Déjà connu ») et compare av
 une recette de votre métier trop difficile pour l'instant est quand même « pas encore apprise, de mon métier ».
 Les livres de classe (type « Livre » : livre, codex, tome...) ne comptent comme étant de votre métier que si votre classe peut les apprendre : l'addon lit leur ligne « Classes : », et un livre d'une autre classe compte comme « pas de mon métier ».
 
+### Exemple : d'autres règles dans les champs de bataille
+
+Pour jouer autrement dans un type d'endroit (champs de bataille, raids...), créez une règle avec la condition **Type d'instance**
+(= *Champ de bataille*, par exemple) et l'action voulue, puis placez-la **en haut de la liste** avec **Monter** :
+comme la première règle qui correspond décide, elle passe avant toutes vos autres règles à cet endroit, et celles-ci s'appliquent partout ailleurs.
+Aucune action cochée = vous jouez à la main à cet endroit.
+
 ### Le score de stats : « est-ce mieux que mon équipement ? »
 
 La condition **Gain de score de stats vs équipé** compare l'objet qui tombe avec celui que vous portez au même emplacement,
@@ -99,6 +106,10 @@ Même chose en chat : `/plf test <lien>` (la fenêtre s'ouvre avec `/plf`, ou vi
   et envoyez-le à un ami (Discord, fichier texte...). Pour le récupérer : **Importer**, collez le texte avec **Ctrl+V**,
   cliquez sur **Importer** et choisissez un nom. Un **nouveau profil** est créé et sélectionné : vos profils existants
   ne sont jamais modifiés. Pratique aussi pour garder une sauvegarde de vos règles.
+- **Partager une seule règle** (onglet Règles) : le bouton **Exporter** à côté du nom de la règle donne le texte de cette règle,
+  à copier de la même façon. Pour l'ajouter : **Importer** sous la liste des règles, collez le texte, cliquez sur **Importer**.
+  La règle est ajoutée **à la fin de votre profil actuel, désactivée** : vérifiez-la, puis cochez sa case pour l'utiliser.
+  Cet Importer accepte aussi le texte d'un profil entier : toutes ses règles s'ajoutent aux vôtres, désactivées, sans créer de profil.
 - **Journal** : les derniers jets automatiques de la session, avec la règle qui a décidé. Survolez un objet pour le voir.
 - **Barres de jet** (onglet Options, colonne de droite) : voir la partie suivante.
 

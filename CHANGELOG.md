@@ -1,5 +1,13 @@
 # PassLoot Forever
 
+## 5.3.0
+
+- **Share one rule**: an **Export** button next to the rule name gives a text with that rule (name, actions, conditions), to copy and send.
+- **Import rules**: an **Import** button under the rule list. Paste the text of a rule, or of a whole profile (all its rules), and its rules are **added at the end of your current profile, disabled**: check them, then tick their box. Your other rules are not changed. A chat message tells how many rules were imported.
+- A rule text pasted in an older version of the addon is refused with "This export comes from a newer version of PassLoot Forever"; a rule text pasted in the profile import of the Options tab says to use the Rules tab.
+- **Usable by my class**: **rogues can use one-handed axes** in WoW Forever; the addon still had the Classic weapon list and counted them as "Never". Druids no longer count polearms as usable (only warriors, paladins and hunters use them).
+- The help of the **Instance type** condition lists the places it knows (battleground, arena...) and explains how to override your other rules there; the guides have a short "different rules in battlegrounds" example. "Scenario" is no longer in its list (there are no scenarios in WoW Forever).
+
 ## 5.2.2
 
 - **Camera / mouse fix** (roll bars): with the roll bars on, an invisible area grew above the action bars with every loot roll and caught the mouse (camera, targeting) until a /reload. The game's roll window was hidden in a way that left it in the game's roll container, which kept growing. The bars now leave the game's window open but invisible and click-through, so the game closes it normally at the end of each roll.

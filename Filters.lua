@@ -46,8 +46,9 @@ end
 Filters.PlayerClass, Filters.PlayerLevel = PlayerClass, PlayerLevel
 
 ------------------------------------------------------------------------
--- Proficiencies. Based on Classic rules (Forever shares the original Azeroth class kit); armor values are
--- the minimum player level to wear that armor type. Adjust here if the live game differs.
+-- Proficiencies. Classic rules with the WoW Forever changes (rogues: one-handed axes; shamans: two-handed axes
+-- and maces without a talent); armor values are the minimum player level to wear that armor type.
+-- Adjust here if the live game differs.
 -- Armor subclass: 1 cloth, 2 leather, 3 mail, 4 plate, 6 shield, 7 libram, 8 idol, 9 totem.
 -- Weapon subclass: 0 axe1h, 1 axe2h, 2 bow, 3 gun, 4 mace1h, 5 mace2h, 6 polearm, 7 sword1h, 8 sword2h,
 --                  10 staff, 13 fist, 15 dagger, 16 thrown, 18 crossbow, 19 wand.
@@ -62,12 +63,12 @@ local PROF = {
   WARRIOR = { armor = { [1] = 1, [2] = 1, [3] = 1, [4] = 40, [6] = 1 }, weapons = W(0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 15, 16, 18) },
   PALADIN = { armor = { [1] = 1, [2] = 1, [3] = 1, [4] = 40, [6] = 1, [7] = 1 }, weapons = W(0, 1, 4, 5, 6, 7, 8) },
   HUNTER = { armor = { [1] = 1, [2] = 1, [3] = 40 }, weapons = W(0, 1, 2, 3, 6, 7, 8, 10, 13, 15, 16, 18) },
-  ROGUE = { armor = { [1] = 1, [2] = 1 }, weapons = W(2, 3, 4, 7, 13, 15, 16, 18) },
+  ROGUE = { armor = { [1] = 1, [2] = 1 }, weapons = W(0, 2, 3, 4, 7, 13, 15, 16, 18) },
   PRIEST = { armor = { [1] = 1 }, weapons = W(4, 10, 15, 19) },
   SHAMAN = { armor = { [1] = 1, [2] = 1, [3] = 40, [6] = 1, [9] = 1 }, weapons = W(0, 1, 4, 5, 10, 13, 15) },
   MAGE = { armor = { [1] = 1 }, weapons = W(7, 10, 15, 19) },
   WARLOCK = { armor = { [1] = 1 }, weapons = W(7, 10, 15, 19) },
-  DRUID = { armor = { [1] = 1, [2] = 1, [8] = 1 }, weapons = W(4, 5, 6, 10, 13, 15) },
+  DRUID = { armor = { [1] = 1, [2] = 1, [8] = 1 }, weapons = W(4, 5, 10, 13, 15) },
 }
 Filters.PROF = PROF
 
@@ -383,7 +384,8 @@ Add{ key = "canRoll", label = L["Roll option available"], help = L["Whether Need
   }),
   eval = function(item, ctx, v) return ctx.can ~= nil and ctx.can[v] == true end }
 
-Add{ key = "instanceType", label = L["Instance type"], help = L["Where you are right now."],
+Add{ key = "instanceType", label = L["Instance type"],
+  help = L["Where you are right now: open world, dungeon, raid, battleground, arena. Put a rule with this condition at the top of the list to override your other rules there (in battlegrounds, for example)."],
   default = "party",
   choices = Static({
     { value = "none", label = L["Open world"] },
@@ -391,7 +393,6 @@ Add{ key = "instanceType", label = L["Instance type"], help = L["Where you are r
     { value = "raid", label = L["Raid"] },
     { value = "pvp", label = L["Battleground"] },
     { value = "arena", label = L["Arena"] },
-    { value = "scenario", label = L["Scenario"] },
   }),
   eval = function(item, ctx, v) return ctx.instanceType == v end }
 

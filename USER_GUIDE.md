@@ -61,6 +61,13 @@ The addon reads what the game displays on the item ("Already known") and compare
 a recipe for your profession that is too hard for you right now still counts as "not learned yet, my profession".
 Class books ("Book" type: book, codex, tome...) count as being for your profession only if your class can learn them: the addon reads their "Classes:" line, and a book for another class counts as "not my profession".
 
+### Example: different rules in battlegrounds
+
+To roll differently in one kind of place (battlegrounds, raids...), create a rule with the **Instance type** condition
+(= *Battleground*, for example) and the action you want there, then move it to **the top of the list** with **Move up**:
+as the first rule that matches decides, it goes before all your other rules in that place, and they still apply everywhere else.
+No action selected = you roll by hand there.
+
 ### The stat score: "is it better than my gear?"
 
 The **Stat score gain vs equipped** condition compares the dropped item with what you wear in the same slot,
@@ -98,6 +105,10 @@ Same thing in chat: `/plf test <link>` (open the window with `/plf`, or via **Op
   and send it to a friend (Discord, text file...). To get it back: **Import**, paste the text with **Ctrl+V**,
   click **Import** and pick a name. A **new profile** is created and selected: your existing profiles
   are never changed. Also handy to keep a backup of your rules.
+- **Sharing one rule** (Rules tab): the **Export** button next to the rule name gives the text of that rule, to copy
+  in the same way. To add it: **Import** under the rule list, paste the text, click **Import**. The rule is added
+  **at the end of your current profile, disabled**: check it, then tick its box to use it. This Import also accepts
+  the text of a whole profile: all its rules are added to yours, disabled, without creating a new profile.
 - **Journal**: the latest automatic rolls of the session, with the rule that decided. Hover an item to see it.
 - **Roll bars** (Options tab, right-hand column): see the next part.
 
