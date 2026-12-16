@@ -1,5 +1,9 @@
 # PassLoot Forever
 
+## 5.3.1
+
+- The drop-down lists that scroll (the list of conditions, item types...) now have a **scrollbar**: you can see that there is more below, drag the bar, or click above or below it to move one page. The mouse wheel still works.
+
 ## 5.3.0
 
 - **Share one rule**: an **Export** button next to the rule name gives a text with that rule (name, actions, conditions), to copy and send.

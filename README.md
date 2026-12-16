@@ -52,6 +52,7 @@ Other clients use English.
 
 ## Changelog
 
+- **5.3.1**: a scrollbar in the drop-down lists that scroll (conditions, item types...).
 - **5.3.0**: **export / import of rules** (Rules tab): an Export button gives the text of one rule; Import adds the rules of a rule or profile text to the current profile, disabled. **Usable by my class**: rogues can use one-handed axes (WoW Forever), druids cannot use polearms. How to have different rules in battlegrounds (Instance type condition) in the guide; no more "Scenario" in Instance type.
 - **5.2.2**: **camera / mouse fix** for the roll bars: an invisible area that grew above the action bars with every loot roll and caught the mouse is gone (the game's roll window is no longer hidden, only made invisible and click-through); the bars only take the mouse on the item icon and the four choices; closing the window also closes an open list.
 - **5.2.1**: new **Item ID** condition (type the ID, Shift + click or drop an item; the name shows next to the ID); the Test tab shows the item type and ID; notes in the item type list for "Trade Goods - Parts" (engineering parts) and "Trade Goods - Elemental".

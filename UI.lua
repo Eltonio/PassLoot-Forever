@@ -298,6 +298,7 @@ end
 -- Popup menu (one shared instance)
 ------------------------------------------------------------------------
 local MENU_ROWS, MENU_ROW_H = 14, 22
+local MENU_BAR_W = 8 -- scrollbar shown when the menu has more entries than rows
 local menu, menuCatcher
 
 function UI.CloseMenu()
@@ -360,12 +361,88 @@ local function BuildMenu()
     menu.rows[i] = row
   end
 
+  -- Scrollbar: the thumb shows where you are and can be dragged; a click on the track moves one page.
+  local track = CreateFrame("Button", nil, menu)
+  track:SetWidth(MENU_BAR_W)
+  track:SetPoint("TOPRIGHT", menu, "TOPRIGHT", -4, -4)
+  track:SetPoint("BOTTOMRIGHT", menu, "BOTTOMRIGHT", -4, 4)
+  local trackBg = Rect(track, "BACKGROUND", { 0.16, 0.16, 0.2, 1 })
+  trackBg:SetAllPoints()
+  local thumb = CreateFrame("Frame", nil, track)
+  thumb:SetWidth(MENU_BAR_W)
+  thumb.tex = Rect(thumb, "ARTWORK", { 0.55, 0.45, 0.25, 1 })
+  thumb.tex:SetAllPoints()
+  thumb:EnableMouse(true)
+  menu.track, menu.thumb = track, thumb
+
+  local function CursorY()
+    if not GetCursorPosition then return nil end
+    local _, y = GetCursorPosition()
+    local scale = menu:GetEffectiveScale()
+    if type(y) ~= "number" or type(scale) ~= "number" or scale <= 0 then return nil end
+    return y / scale
+  end
+  -- height of the track and of the thumb, and the largest offset (0 when everything fits)
+  local function Geometry()
+    local n = #(menu.entries or {})
+    local trackH = MENU_ROWS * MENU_ROW_H
+    local thumbH = math.max(16, math.floor(trackH * MENU_ROWS / math.max(n, 1)))
+    return trackH, thumbH, math.max(0, n - MENU_ROWS)
+  end
+  menu.Geometry = Geometry
+
+  local drag = {} -- y = cursor height when the thumb was pressed, offset = menu offset then
+  local function ThumbColor(lit)
+    if lit then thumb.tex:SetColorTexture(0.85, 0.7, 0.4, 1) else thumb.tex:SetColorTexture(0.55, 0.45, 0.25, 1) end
+  end
+  thumb:SetScript("OnEnter", function() ThumbColor(true) end)
+  thumb:SetScript("OnLeave", function() if not drag.y then ThumbColor(false) end end)
+  thumb:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" then return end
+    drag.y, drag.offset = CursorY(), menu.offset
+  end)
+  thumb:SetScript("OnMouseUp", function(self)
+    drag.y = nil
+    ThumbColor(self.IsMouseOver and self:IsMouseOver() and true or false)
+  end)
+  thumb:SetScript("OnUpdate", function()
+    if not drag.y then return end
+    local y = CursorY()
+    local trackH, thumbH, maxOffset = Geometry()
+    if not y or maxOffset == 0 or trackH <= thumbH then return end
+    local perEntry = (trackH - thumbH) / maxOffset
+    local wanted = drag.offset + math.floor((drag.y - y) / perEntry + 0.5)
+    if wanted ~= menu.offset then
+      menu.offset = wanted
+      menu:RefreshRows()
+    end
+  end)
+  thumb:SetScript("OnHide", function() drag.y = nil; ThumbColor(false) end)
+  track:RegisterForClicks("LeftButtonUp")
+  track:SetScript("OnClick", function()
+    local y, top = CursorY(), thumb:GetTop()
+    local up = (type(y) == "number" and type(top) == "number") and y > top
+    menu.offset = menu.offset + (up and -(MENU_ROWS - 1) or (MENU_ROWS - 1))
+    menu:RefreshRows()
+  end)
+
   menu.RefreshRows = function(self)
     local n = #self.entries
     local maxOffset = math.max(0, n - MENU_ROWS)
     if self.offset > maxOffset then self.offset = maxOffset end
     if self.offset < 0 then self.offset = 0 end
+    local scrolls = maxOffset > 0
+    if scrolls then
+      local trackH, thumbH = Geometry()
+      thumb:SetHeight(thumbH)
+      thumb:ClearAllPoints()
+      thumb:SetPoint("TOP", track, "TOP", 0, -math.floor((trackH - thumbH) * self.offset / maxOffset + 0.5))
+      track:Show()
+    else
+      track:Hide()
+    end
     for i, row in ipairs(self.rows) do
+      row:SetPoint("TOPRIGHT", self, "TOPRIGHT", scrolls and -(MENU_BAR_W + 8) or -4, -4 - (i - 1) * MENU_ROW_H)
       local e = self.entries[self.offset + i]
       if e then
         row.entry = e

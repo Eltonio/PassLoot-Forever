@@ -52,6 +52,7 @@ Les autres clients utilisent l'anglais.
 
 ## Historique
 
+- **5.3.1** : une barre de défilement dans les listes déroulantes qui défilent (conditions, types d'objet...).
 - **5.3.0** : **export / import de règles** (onglet Règles) : un bouton Exporter donne le texte d'une règle ; Importer ajoute au profil actuel les règles d'un texte de règle ou de profil, désactivées. **Utilisable par ma classe** : les voleurs peuvent utiliser les haches à une main (WoW Forever), les druides pas les armes d'hast. Comment avoir d'autres règles dans les champs de bataille (condition Type d'instance) dans le mode d'emploi ; plus de « Scénario » dans Type d'instance.
 - **5.2.2** : **correctif caméra / souris** des barres de jet : la zone invisible qui grandissait au-dessus des barres d'action à chaque jet de butin et accrochait la souris a disparu (la fenêtre de jet du jeu n'est plus cachée, seulement rendue invisible et traversable) ; les barres ne prennent la souris que sur l'icône de l'objet et les quatre choix ; fermer la fenêtre ferme aussi une liste ouverte.
 - **5.2.1** : nouvelle condition **ID d'objet** (taper l'ID, Maj + clic ou déposer un objet ; le nom s'affiche à côté de l'ID) ; l'onglet Tester affiche le type et l'ID de l'objet ; précisions dans la liste des types pour « Artisanat - Éléments » (pièces d'ingénierie) et « Artisanat - Élémentaire ».
